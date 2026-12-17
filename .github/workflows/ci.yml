@@ -113,4 +113,7 @@ jobs:
 
       - name: Stop infrastructure
         if: always()
-        run: docker compose down -v
+        run: |
+          # compose needs the variables from .env to read its own file; restore it if the prod step moved it
+          [ -f .env ] || mv .env.disabled .env
+          docker compose down -v
