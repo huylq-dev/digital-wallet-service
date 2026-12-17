@@ -1,0 +1,44 @@
+# Build output
+target/
+build/
+*.class
+*.log
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets and local config (commit .env.example, never .env)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+application-local.yml
+application-local.properties
+
+# Local Docker data
+docker-data/
+.docker/
+
+# Test and coverage output
+coverage/
+*.exec
+
+# Claude Code: personal settings are local; project skills and CLAUDE.md are shared
+.claude/settings.local.json
+CLAUDE.local.md

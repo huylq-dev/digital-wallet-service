@@ -1,0 +1,16 @@
+# Normalize line endings: LF in the repository and in working copies.
+* text=auto eol=lf
+
+# Scripts that must keep LF to run on Linux/macOS and in Docker, even if checked out on Windows
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Windows scripts keep CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jar binary
+*.zip binary
