@@ -214,7 +214,7 @@ flowchart LR
 
 </details>
 
-`wallet` must not depend on `transaction`. Only `messaging` talks to RabbitMQ; only `idempotency`, `ratelimit` and the balance cache in `wallet` talk to Redis. These rules are enforced by ArchUnit tests.
+`wallet` must not depend on `transaction`. `auth` must not depend on `wallet`: when a user registers, `auth` publishes an in-process `UserRegistered` event (a record in `auth.event`) and a plain `@EventListener` in `wallet.service` creates the wallet inside the same transaction. Only `messaging` talks to RabbitMQ; only `idempotency`, `ratelimit` and the balance cache in `wallet` talk to Redis. These rules are enforced by ArchUnit tests.
 
 ## Re-exporting the images
 
