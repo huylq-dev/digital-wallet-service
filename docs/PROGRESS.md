@@ -9,7 +9,7 @@ Last updated: 2026-12-18
 | Phase | Status | Notes |
 |---|---|---|
 | 0 Foundation | Done, merged into `develop` (PR #1) | See "Phase 0: what exists". |
-| 1 Schema + auth | Built on `feature/p1-schema-and-auth`, `./mvnw verify` green locally, **not yet pushed or merged** | See "Phase 1: what exists" and the open checks below. |
+| 1 Schema + auth | Built on `feature/p1-schema-and-auth`, `./mvnw verify` and CI green, **pushed, not yet merged into `develop`** | See "Phase 1: what exists" and the open checks below. |
 | 2 to 8 | Not started | Phase 2 branch is `feature/p2-wallet-and-topup` from `develop` after Phase 1 is merged. |
 
 ## Phase 0: what exists
@@ -54,7 +54,7 @@ Last updated: 2026-12-18
 
 ### Open checks before Phase 1 is fully done
 
-- [ ] Push `feature/p1-schema-and-auth` (maintainer approval) and confirm the three CI jobs are green, including the secret scan on the new `.env.example` values.
+- [x] Push `feature/p1-schema-and-auth` and confirm the three CI jobs are green (CI #8, commit `809e13b`). The first run flagged two test-password literals in `NoSecretsInLogsIT`; the test now generates them at runtime and `.gitleaksignore` lists the two historic findings by fingerprint.
 - [ ] Merge into `develop` (done manually by the maintainer).
 - [ ] `docker compose up` and a manual register, login, refresh and logout run on a Windows machine with Docker Desktop.
 
