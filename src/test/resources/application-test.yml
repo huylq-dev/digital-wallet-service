@@ -1,0 +1,15 @@
+# Test profile. Real connection details come from Testcontainers (@ServiceConnection);
+# these placeholders only satisfy property binding and carry no real credentials.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/unused
+    username: test
+    password: test
+  data:
+    redis:
+      host: localhost
+      password: test
+  rabbitmq:
+    host: localhost
+    username: test
+    password: test

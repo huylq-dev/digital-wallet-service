@@ -1,0 +1,4 @@
+# Production: everything comes from the environment; JSON logs from application.yml apply.
+logging:
+  level:
+    root: INFO
