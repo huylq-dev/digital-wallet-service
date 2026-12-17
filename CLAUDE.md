@@ -27,6 +27,7 @@ Full spec, design and build plan: @docs/PROJECT_BRIEF.md (read it before writing
 - Secrets come from environment variables only. Never commit them. Do not commit `.claude/settings.local.json`.
 - Never log passwords, tokens or full request bodies; mask account numbers except the last 4 digits.
 - Every admin state change (lock, unlock, daily-limit change) writes an `admin_audit_log` row in the same transaction.
+- Never commit or push directly to `main`, and never force-push it. Work on a branch from `main` and merge through a pull request with CI green.
 - Commits follow Conventional Commits and branches follow the names in CONTRIBUTING.md. Do not weaken the ArchUnit, Spotless or coverage rules to make a build pass.
 
 ## Patterns (use these; ask before introducing others)
