@@ -72,6 +72,8 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   http:
     max-body-size: 16KB
+  wallet:
+    default-daily-limit: 50000000 # VND, applied to every new wallet
   login-throttle:
     max-attempts: 5
     window: 15m
