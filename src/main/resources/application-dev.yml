@@ -1,0 +1,11 @@
+# Local development: read values from the git-ignored .env file (copy .env.example), readable logs.
+spring:
+  config:
+    import: optional:file:./.env[.properties]
+
+logging:
+  structured:
+    format:
+      console: # empty: fall back to the plain pattern below
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

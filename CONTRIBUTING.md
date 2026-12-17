@@ -9,16 +9,18 @@ These conventions apply to everyone who changes this repository, including AI as
 
 ## Branches
 
-Create a branch from `main` for each piece of work:
+- `main` is the release branch. `develop` is the integration branch and is created from `main`.
+- Never commit or push directly to `main` or `develop`. Merge requests never target `main` from a working branch; they target `develop`.
+- Create a working branch from `develop` for each piece of work, named `<what-is-done>/<description>` in lower-case kebab-case.
+- Push only the working branch to `origin`. The merge request is created and merged manually by the maintainer.
 
 | Prefix | Use for | Example |
 |---|---|---|
-| `feature/` | new functionality | `feature/p3-transfer-core` |
-| `fix/` | bug fixes | `fix/daily-limit-timezone` |
+| `feature/` | new functionality | `feature/create-new-module`, `feature/p3-transfer-core` |
+| `enhancement/` | improving existing functionality | `enhancement/add-new-function` |
+| `fix/` | bug fixes | `fix/update-data-type` |
 | `docs/` | documentation only | `docs/runbook-dlq` |
 | `chore/` | build, CI, dependencies | `chore/add-gitleaks` |
-
-Never commit directly to `main`.
 
 ## Commit messages (Conventional Commits)
 

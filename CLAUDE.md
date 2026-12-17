@@ -27,7 +27,11 @@ Full spec, design and build plan: @docs/PROJECT_BRIEF.md (read it before writing
 - Secrets come from environment variables only. Never commit them. Do not commit `.claude/settings.local.json`.
 - Never log passwords, tokens or full request bodies; mask account numbers except the last 4 digits.
 - Every admin state change (lock, unlock, daily-limit change) writes an `admin_audit_log` row in the same transaction.
-- Commits follow Conventional Commits and branches follow the names in CONTRIBUTING.md. Do not weaken the ArchUnit, Spotless or coverage rules to make a build pass.
+- Git flow: `main` is the release branch and `develop` (created from `main` by the user) is the integration branch. Never commit or push directly to `main` or `develop`, and never force-push either.
+- Every piece of work goes on a working branch named `<what-is-done>/<description>` (`feature/`, `enhancement/`, `fix/`, `docs/`, `chore/`; for example `fix/update-data-type`), always created from `develop`.
+- Commit locally as you go, but ask the user and wait for an explicit yes before every `git push`, even to a working branch.
+- Only ever push the working branch to `origin`. Never open a pull request or merge anything: the user creates the merge request and merges it manually. Say when a branch is ready for review instead.
+- Commits follow Conventional Commits; branch names follow CONTRIBUTING.md. Do not weaken the ArchUnit, Spotless or coverage rules to make a build pass.
 
 ## Patterns (use these; ask before introducing others)
 

@@ -1,0 +1,2 @@
+-- Baseline. Intentionally empty: Flyway starts versioning here.
+-- Tables are added from V2 onward (phase 1). Never edit an applied migration; add a new one.
