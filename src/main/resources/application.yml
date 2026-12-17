@@ -61,3 +61,17 @@ management:
 app:
   # "Today" for the daily limit is a calendar day in this zone (brief section 4, item 2).
   timezone: ${APP_TIMEZONE:Asia/Ho_Chi_Minh}
+  jwt:
+    secret: ${JWT_SECRET} # at least 32 bytes; the app refuses to start otherwise
+    issuer: wallet-service
+    access-ttl: 15m
+    refresh-ttl: 7d
+  admin:
+    initial-password: ${ADMIN_INITIAL_PASSWORD:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  http:
+    max-body-size: 16KB
+  login-throttle:
+    max-attempts: 5
+    window: 15m
