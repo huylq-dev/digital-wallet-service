@@ -1,9 +1,10 @@
 name: CI
 
+# Runs on every branch push, so a working branch is verified before its merge request exists.
+# Checks attach to the commit, so they also appear on the merge request and satisfy required checks.
 on:
   push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
