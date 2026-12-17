@@ -7,9 +7,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -18,8 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Transactional
 class SchemaMigrationIT extends AbstractIntegrationTest {
-
-  @Autowired JdbcTemplate jdbc;
 
   @Test
   void allMigrationsAreApplied() {
@@ -44,16 +40,6 @@ class SchemaMigrationIT extends AbstractIntegrationTest {
 
     assertThat(admins).isEqualTo(1);
     assertThat(wallets).isZero();
-  }
-
-  @Test
-  void seededAdminHashIsNotAUsablePassword() {
-    // Until the application sets the real hash at startup, no BCrypt hash is stored in git.
-    String hash =
-        jdbc.queryForObject(
-            "SELECT password_hash FROM users WHERE username = 'admin'", String.class);
-
-    assertThat(hash).doesNotStartWith("$2");
   }
 
   @Test

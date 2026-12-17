@@ -8,13 +8,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Boots the whole application against real Postgres, Redis and RabbitMQ. Needs Docker. */
 class ApplicationStartsIT extends AbstractIntegrationTest {
 
   @Autowired TestRestTemplate rest;
-  @Autowired JdbcTemplate jdbc;
   @Autowired Clock clock;
 
   @Test
