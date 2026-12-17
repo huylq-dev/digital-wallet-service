@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.wallet.common.logging.LogMasker;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -20,11 +21,13 @@ class NoSecretsInLogsIT extends AbstractIntegrationTest {
   @Test
   void passwordsTokensAndSecretsNeverReachTheLog(CapturedOutput output) throws Exception {
     String username = uniqueUsername();
-    String password = "Distinct-Pass-7c1e9a-xyz";
+    // Generated per run so no password literal sits in the source (secret scanners flag those).
+    String password = "pw-" + UUID.randomUUID();
+    String wrongPassword = "wrong-" + UUID.randomUUID();
 
     register(username, password);
     JsonNode first = login(username, password);
-    postJson("/api/v1/auth/login", Map.of("username", username, "password", "wrong-Pass-5d2b"));
+    postJson("/api/v1/auth/login", Map.of("username", username, "password", wrongPassword));
     JsonNode second =
         body(
             postJson(
@@ -44,7 +47,7 @@ class NoSecretsInLogsIT extends AbstractIntegrationTest {
     assertThat(logs).contains("registered"); // the capture works and the flows were logged
     assertThat(logs)
         .doesNotContain(password)
-        .doesNotContain("wrong-Pass-5d2b")
+        .doesNotContain(wrongPassword)
         .doesNotContain(first.get("accessToken").asText())
         .doesNotContain(first.get("refreshToken").asText())
         .doesNotContain(second.get("accessToken").asText())
