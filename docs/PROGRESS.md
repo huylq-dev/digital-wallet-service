@@ -56,7 +56,7 @@ Last updated: 2026-12-18
 
 - [x] Push `feature/p1-schema-and-auth` and confirm the three CI jobs are green (CI #8, commit `809e13b`). The first run flagged two test-password literals in `NoSecretsInLogsIT`; the test now generates them at runtime and `.gitleaksignore` lists the two historic findings by fingerprint.
 - [ ] Merge into `develop` (done manually by the maintainer).
-- [ ] `docker compose up` and a manual register, login, refresh and logout run on a Windows machine with Docker Desktop.
+- [x] `docker compose up` and a manual register, login, refresh and logout run on a Windows machine with Docker Desktop (done; the whole flow behaved as expected).
 
 ## Phase 2: next
 
