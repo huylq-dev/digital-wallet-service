@@ -14,6 +14,10 @@ public enum ErrorCode {
   UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Authentication is required"),
   FORBIDDEN(HttpStatus.FORBIDDEN, "Access is denied"),
   NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
+  USERNAME_TAKEN(HttpStatus.CONFLICT, "Username is already taken"),
+  INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid username or password"),
+  INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "Refresh token is invalid, expired or revoked"),
+  PAYLOAD_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "Request body is too large"),
   REQUEST_IN_FLIGHT(HttpStatus.CONFLICT, "An identical request is still being processed"),
   IDEMPOTENCY_KEY_REUSED(
       HttpStatus.UNPROCESSABLE_ENTITY, "Idempotency key was used with a different request"),

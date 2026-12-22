@@ -44,6 +44,7 @@ Full spec, design and build plan: @docs/PROJECT_BRIEF.md (read it before writing
 - Cache-aside with eviction after commit (TransactionSynchronization)
 - Transfer rules as small ordered validator steps in TransferValidator; no rule engine
 - Constructor injection only; no field @Autowired; no static mutable state
+- In-process domain event for cross-feature reactions that must share a transaction (`UserRegistered`: `auth` publishes, a plain `@EventListener` in `wallet` creates the wallet); the event lives in the publisher's package and `auth` never depends on `wallet`
 - Avoid: business logic in controllers, god services, Lombok @Data on entities, custom frameworks, CQRS, event sourcing, hexagonal/DDD restructuring
 
 ## Workflow

@@ -13,3 +13,11 @@ spring:
     host: localhost
     username: test
     password: test
+
+app:
+  jwt:
+    secret: test-only-jwt-secret-for-integration-tests-0123456789
+  admin:
+    initial-password: test-admin-password
+  cors:
+    allowed-origins: http://allowed.example.test

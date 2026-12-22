@@ -1,0 +1,5 @@
+# False positives, listed by fingerprint (commit:file:rule:line) so nothing else is excused.
+# Both are throwaway passwords in a test that checks passwords never reach the log. The test now
+# generates them at runtime; these two lines remain only in commit 17ba6de of the Phase 1 branch.
+17ba6deb02762606e63b96186b3e8a6a144c14a9:src/test/java/com/example/wallet/integration/NoSecretsInLogsIT.java:generic-api-key:23
+17ba6deb02762606e63b96186b3e8a6a144c14a9:src/test/java/com/example/wallet/integration/NoSecretsInLogsIT.java:generic-api-key:27

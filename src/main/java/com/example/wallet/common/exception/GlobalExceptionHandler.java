@@ -1,6 +1,7 @@
 package com.example.wallet.common.exception;
 
 import com.example.wallet.common.web.CorrelationIdFilter;
+import com.example.wallet.common.web.PayloadTooLargeException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +33,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   ResponseEntity<Object> handleBusiness(BusinessException ex, WebRequest request) {
     ErrorCode code = ex.errorCode();
     ProblemDetail body = problem(code, ex.getMessage());
-    return handleExceptionInternal(ex, body, new HttpHeaders(), code.status(), request);
+    HttpHeaders headers = new HttpHeaders();
+    if (ex instanceof RateLimitedException limited) {
+      headers.set(HttpHeaders.RETRY_AFTER, Long.toString(limited.retryAfterSeconds()));
+    }
+    return handleExceptionInternal(ex, body, headers, code.status(), request);
   }
 
   @ExceptionHandler(AccessDeniedException.class)
@@ -79,8 +84,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
+    // The size limit filter aborts oversized chunked bodies while the message is being read.
+    if (hasCause(ex, PayloadTooLargeException.class)) {
+      ErrorCode code = ErrorCode.PAYLOAD_TOO_LARGE;
+      return handleExceptionInternal(
+          ex, problem(code, code.title()), headers, code.status(), request);
+    }
     ProblemDetail body = problem(ErrorCode.MALFORMED_REQUEST, ErrorCode.MALFORMED_REQUEST.title());
     return handleExceptionInternal(ex, body, headers, HttpStatus.BAD_REQUEST, request);
+  }
+
+  private static boolean hasCause(Throwable throwable, Class<? extends Throwable> type) {
+    for (Throwable t = throwable; t != null; t = t.getCause() == t ? null : t.getCause()) {
+      if (type.isInstance(t)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Adds a code to problem details Spring builds itself (404 route, 405, 415 and so on). */
@@ -106,10 +126,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   }
 
   private static ProblemDetail problem(ErrorCode code, String detail) {
-    ProblemDetail problem = ProblemDetail.forStatusAndDetail(code.status(), detail);
-    problem.setTitle(code.title());
-    problem.setProperty("code", code.name());
-    return problem;
+    return Problems.of(code, detail);
   }
 
   private static ErrorCode fallbackCode(HttpStatusCode status) {

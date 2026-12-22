@@ -84,13 +84,19 @@ jobs:
           done
           [ "${ok:-0}" = 1 ] || { echo "dev profile did not become ready"; tail -n 80 app-dev.log; exit 1; }
           curl -fs http://localhost:8080/actuator/health/readiness
+          # The seeded admin got its password from ADMIN_INITIAL_PASSWORD at startup (output is not printed).
+          admin_password=$(grep '^ADMIN_INITIAL_PASSWORD=' .env | cut -d= -f2-)
+          curl -fs -X POST http://localhost:8080/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"username\":\"admin\",\"password\":\"${admin_password}\"}" | grep -q accessToken \
+            || { echo "admin login failed"; tail -n 40 app-dev.log; exit 1; }
           kill "$(cat app.pid)"; wait "$(cat app.pid)" || true
 
-      - name: Flyway baseline was applied
+      - name: Flyway migrations were applied
         run: |
-          applied=$(docker compose exec -T postgres psql -U wallet -d wallet -tAc "select count(*) from flyway_schema_history where version = '1' and success")
-          echo "applied V1: $applied"
-          [ "$applied" = 1 ]
+          applied=$(docker compose exec -T postgres psql -U wallet -d wallet -tAc "select count(*) from flyway_schema_history where success and version in ('1','2','3','4','5','6','7')")
+          echo "applied V1 to V7: $applied"
+          [ "$applied" = 7 ]
 
       - name: Run app with the prod profile (environment only, JSON logs)
         run: |

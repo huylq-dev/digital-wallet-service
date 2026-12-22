@@ -42,14 +42,14 @@ Out of scope: a real payment gateway (top-up is simulated behind a `PaymentProvi
 4. A LOCKED wallet can neither send nor receive transfers.
 5. Sender is taken from the JWT, never from the request body. The client sends only receiver account + amount.
 6. Extra validation rules: sender != receiver, amount scale <= 2 and >= 0.01, configurable max amount.
-7. Admins have no wallet. `POST /auth/register` creates a USER plus an ACTIVE wallet with a default daily limit. The first ADMIN is seeded by a Flyway migration.
+7. Admins have no wallet. `POST /auth/register` creates a USER and publishes an in-process `UserRegistered` event; a listener in `wallet` creates the ACTIVE wallet (default daily limit 50,000,000, account number = 10 random digits) synchronously in the same DB transaction, so registration is all or nothing and `auth` never depends on `wallet`. The first ADMIN (`admin`) is inserted by a Flyway migration with an unusable password hash; at startup the application sets the BCrypt hash from the `ADMIN_INITIAL_PASSWORD` environment variable if the hash is still the placeholder. No password is stored in git.
 8. Failure semantics (important):
    - **Business failure** (locked wallet, insufficient balance, daily limit exceeded): commit a FAILED transaction row with a reason code. No balances change. The result is replayed for the same idempotency key. HTTP 422.
    - **Bad input** (malformed body, amount <= 0, sender == receiver): HTTP 400, nothing recorded.
    - **Receiver not found**: HTTP 404, nothing recorded.
    - **Technical failure** (DB/lock timeout, crash): roll everything back, record nothing, release the idempotency key, return 503/504. The client retries with the same key. The spec's "latency" reason is this case; it is an API error, not a stored business outcome.
 9. Admin actions that change state (lock, unlock, daily-limit change) are audited in `admin_audit_log` (who, what, old value, new value, when), written in the same DB transaction as the change. The table is append-only for the application.
-10. Login is throttled: 5 failed attempts per username per 15 minutes -> 429 (Redis counter; fails open if Redis is down).
+10. Login is throttled: at most 5 attempts per username per 15 minutes; the 6th gets 429 with `Retry-After`, even with the right password. The attempt is counted before the password is checked (atomic Redis Lua counter), and a successful login clears the counter. Fails open if Redis is down. Known trade-off: anyone can lock a known username out for 15 minutes.
 
 ## 5. Architecture
 

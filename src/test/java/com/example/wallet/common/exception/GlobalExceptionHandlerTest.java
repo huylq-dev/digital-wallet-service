@@ -10,10 +10,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.wallet.common.web.CorrelationIdFilter;
+import com.example.wallet.common.web.PayloadTooLargeException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.mock.http.MockHttpInputMessage;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -46,6 +49,17 @@ class GlobalExceptionHandlerTest {
     @PostMapping("/validate")
     String validate(@Valid @RequestBody Body body) {
       return body.name();
+    }
+
+    @GetMapping("/limited")
+    String limited() {
+      throw new RateLimitedException(42);
+    }
+
+    @GetMapping("/too-large")
+    String tooLarge() {
+      throw new HttpMessageNotReadableException(
+          "I/O error", new PayloadTooLargeException(10), new MockHttpInputMessage(new byte[0]));
     }
   }
 
@@ -103,6 +117,21 @@ class GlobalExceptionHandlerTest {
     mvc.perform(get("/nope"))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+  }
+
+  @Test
+  void rateLimitedResponseCarriesRetryAfter() throws Exception {
+    mvc.perform(get("/limited"))
+        .andExpect(status().isTooManyRequests())
+        .andExpect(header().string("Retry-After", "42"))
+        .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+  }
+
+  @Test
+  void bodyThatGrewTooLargeWhileReadingIs413() throws Exception {
+    mvc.perform(get("/too-large"))
+        .andExpect(status().isPayloadTooLarge())
+        .andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"));
   }
 
   @Test
